@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Tester 3-1</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 { color: #ffffff; }
+        #terminal {
+            width: 90%;
+            max-width: 1000px;
+            height: 500px;
+            background-color: #000000;
+            border: 1px solid #333;
+            padding: 10px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        #input-container {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+        }
+        #command-input {
+            flex-grow: 1;
+            background-color: #000000;
+            color: #00ff00;
+            border: 1px solid #333;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            outline: none;
+        }
+        button {
+            background-color: #333;
+            color: #ffffff;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        button:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+    <h1>Network Tester 3-1</h1>
+    <div id="terminal">Welcome to Network Tester 3-1. Type a command below.</div>
+    <div id="input-container">
+        <input type="text" id="command-input" placeholder="Type command (e.g., ping -c 4 google.com)" autofocus>
+        <button onclick="sendCommand()">Run</button>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const input = document.getElementById('command-input');
+
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendCommand();
+            }
+        });
+
+        async function sendCommand() {
+            const command = input.value.trim();
+            if (!command) return;
+
+            terminal.innerHTML += `\n\n$ ${command}`;
+            input.value = '';
+            terminal.scrollTop = terminal.scrollHeight;
+
+            try {
+                const response = await fetch('/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command: command })
+                });
+                const data = await response.json();
+                terminal.innerHTML += `\n${data.output}`;
+            } catch (error) {
+                terminal.innerHTML += `\nError: Could not connect to server.`;
+            }
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+    </script>
+</body>
+</html>
